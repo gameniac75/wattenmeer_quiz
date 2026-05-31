@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz: Wattenmeer und Küstenschutz</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #dff3ff 0%, #fff8df 100%);
+      color: #1f2933;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .quiz-card {
+      width: min(760px, 100%);
+      background: white;
+      border: 4px solid #0b3a70;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+    h1 {
+      margin: 0 0 8px;
+      color: #0b3a70;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      margin: 0 0 24px;
+      font-size: 1.05rem;
+    }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: #0b3a70;
+      font-weight: bold;
+    }
+    .question {
+      background: #fff5d6;
+      border-radius: 18px;
+      padding: 20px;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      font-weight: bold;
+      line-height: 1.35;
+      margin-bottom: 20px;
+      border: 2px solid #f0d98a;
+    }
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    button.answer {
+      width: 100%;
+      text-align: left;
+      border: 2px solid #cdd7e1;
+      background: #eef1f4;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, border 0.2s;
+    }
+    button.answer:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #0b3a70;
+      background: #eaf6ff;
+    }
+    button.answer.correct {
+      background: #dff7e8;
+      border-color: #2e9b57;
+      color: #155c32;
+      font-weight: bold;
+    }
+    button.answer.wrong {
+      background: #ffe1e1;
+      border-color: #d94b4b;
+      color: #7a1f1f;
+    }
+    button.answer:disabled {
+      cursor: default;
+    }
+    .feedback {
+      min-height: 28px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      color: #0b3a70;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+    }
+    #nextBtn, #restartBtn {
+      display: none;
+      border: none;
+      background: #0b3a70;
+      color: white;
+      font-weight: bold;
+      font-size: 1.1rem;
+      padding: 13px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
+    }
+    .result {
+      text-align: center;
+      background: #eaf6ff;
+      border: 2px solid #b8dff7;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .result h2 {
+      margin-top: 0;
+      color: #0b3a70;
+      font-size: 2rem;
+    }
+    .wave {
+      text-align: center;
+      font-size: 2rem;
+      margin-top: 8px;
+    }
+    @media (min-width: 680px) {
+      .answers {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="quiz-card">
+    <h1>Quiz: Wattenmeer und Küstenschutz</h1>
+    <p class="subtitle">Teste dein Wissen über die Nordsee und das Wattenmeer.</p>
+
+    <div class="topline">
+      <div id="progress">Frage 1 von 15</div>
+      <div id="score">Punkte: 0</div>
+    </div>
+
+    <section id="quizArea">
+      <div id="question" class="question"></div>
+      <div id="answers" class="answers"></div>
+      <div id="feedback" class="feedback"></div>
+      <div class="controls">
+        <button id="nextBtn">Weiter</button>
+      </div>
+    </section>
+
+    <section id="result" class="result">
+      <h2>Geschafft!</h2>
+      <p id="resultText"></p>
+      <div class="wave">🌊 🦭 🐚</div>
+    </section>
+
+    <div class="controls">
+      <button id="restartBtn">Nochmal spielen</button>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "Was ist das Wattenmeer?",
+        answers: [
+          "Ein See in den Bergen",
+          "Ein Gebiet an der Nordsee, das bei Ebbe trocken und bei Flut überflutet ist",
+          "Ein tiefer Graben im Meer",
+          "Ein Fluss in Hamburg"
+        ],
+        correct: 1
+      },
+      {
+        question: "Welche Bereiche gehören zum Wattenmeer bzw. zur Nordseeküste?",
+        answers: [
+          "Salzwiese, Watt und Meer",
+          "Regenwald, Wüste und Gebirge",
+          "Vulkan, Gletscher und Höhle",
+          "Stadt, Autobahn und Flughafen"
+        ],
+        correct: 0
+      },
+      {
+        question: "Warum ist das Wattenmeer ein besonderer Lebensraum?",
+        answers: [
+          "Weil dort keine Tiere leben",
+          "Weil es dort nur Sand gibt",
+          "Weil dort viele Tiere und Pflanzen leben",
+          "Weil es immer trocken ist"
+        ],
+        correct: 2
+      },
+      {
+        question: "Welche Tiere leben oder rasten im Wattenmeer?",
+        answers: [
+          "Pinguine, Löwen und Kamele",
+          "Seehunde, Vögel, Wattwürmer und Muscheln",
+          "Eisbären, Elefanten und Affen",
+          "Krokodile, Gorillas und Papageien"
+        ],
+        correct: 1
+      },
+      {
+        question: "Was bedeutet Ebbe?",
+        answers: [
+          "Das Wasser steigt",
+          "Das Wasser zieht sich zurück",
+          "Es regnet besonders stark",
+          "Ein Deich bricht"
+        ],
+        correct: 1
+      },
+      {
+        question: "Was bedeutet Flut?",
+        answers: [
+          "Das Wasser kommt wieder zurück und steigt",
+          "Das Watt wird immer trockener",
+          "Der Wind hört auf",
+          "Müll verschwindet im Meer"
+        ],
+        correct: 0
+      },
+      {
+        question: "Wie können Menschen das Wattenmeer gefährden?",
+        answers: [
+          "Indem sie Tiere schützen und Müll mitnehmen",
+          "Durch Müll, zu viel Tourismus, Schifffahrt und Industrie",
+          "Indem sie nur auf Wegen bleiben",
+          "Durch das Beobachten von Vögeln aus großer Entfernung"
+        ],
+        correct: 1
+      },
+      {
+        question: "Warum ist Müll im Wattenmeer gefährlich?",
+        answers: [
+          "Weil Tiere ihn fressen oder sich darin verheddern können",
+          "Weil Müll die Wellen schneller macht",
+          "Weil Müll Ebbe und Flut verhindert",
+          "Weil Müll den Deich höher macht"
+        ],
+        correct: 0
+      },
+      {
+        question: "Wie lange braucht eine Plastikflasche ungefähr, bis sie verschwindet?",
+        answers: [
+          "2 Monate",
+          "1 Jahr",
+          "50 Jahre",
+          "450 Jahre"
+        ],
+        correct: 3
+      },
+      {
+        question: "Was ist ein Nutzungskonflikt?",
+        answers: [
+          "Wenn alle Menschen genau dasselbe wollen",
+          "Wenn verschiedene Menschen einen Raum unterschiedlich nutzen wollen",
+          "Wenn das Meer keine Wellen hat",
+          "Wenn Tiere keine Nahrung finden"
+        ],
+        correct: 1
+      },
+      {
+        question: "Was ist eine Sturmflut?",
+        answers: [
+          "Wenn bei Flut und starkem Sturm das Wasser besonders hoch steigt",
+          "Wenn es im Sommer sehr heiß ist",
+          "Wenn das Meer komplett verschwindet",
+          "Wenn ein Schiff sehr schnell fährt"
+        ],
+        correct: 0
+      },
+      {
+        question: "Warum sind Sturmfluten gefährlich?",
+        answers: [
+          "Weil sie das Wasser ins Land drücken und Deiche brechen können",
+          "Weil sie Fische an Land bringen",
+          "Weil sie Müll sofort verschwinden lassen",
+          "Weil sie die Sonne verdecken"
+        ],
+        correct: 0
+      },
+      {
+        question: "Welche Sturmflut wurde im Lehrbuch besonders erwähnt?",
+        answers: [
+          "Die Sturmflut in Berlin 2005",
+          "Die Hamburger Sturmflut 1962",
+          "Die Alpenflut 1999",
+          "Die Ostseeflut 3000"
+        ],
+        correct: 1
+      },
+      {
+        question: "Wozu dienen Deiche?",
+        answers: [
+          "Sie schützen das Land vor Meerwasser",
+          "Sie sind Spielplätze für Touristen",
+          "Sie machen das Meer tiefer",
+          "Sie verhindern Ebbe und Flut"
+        ],
+        correct: 0
+      },
+      {
+        question: "Welche Maßnahmen gehören zum Küstenschutz?",
+        answers: [
+          "Deiche, Buhnen und Tetrapoden",
+          "Hochhäuser, Straßen und Parkplätze",
+          "Mülltonnen, Laternen und Ampeln",
+          "Boote, Fahrräder und Zelte"
+        ],
+        correct: 0
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const progressEl = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+    const quizArea = document.getElementById("quizArea");
+    const result = document.getElementById("result");
+    const resultText = document.getElementById("resultText");
+
+    function showQuestion() {
+      answered = false;
+      feedbackEl.textContent = "";
+      nextBtn.style.display = "none";
+      answersEl.innerHTML = "";
+
+      const q = questions[currentQuestion];
+      questionEl.textContent = q.question;
+      progressEl.textContent = `Frage ${currentQuestion + 1} von ${questions.length}`;
+      scoreEl.textContent = `Punkte: ${score}`;
+
+      q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = answer;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentQuestion];
+      const buttons = document.querySelectorAll(".answer");
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === q.correct) {
+          button.classList.add("correct");
+        } else {
+          button.classList.add("wrong");
+        }
+      });
+
+      if (selectedIndex === q.correct) {
+        score++;
+        feedbackEl.textContent = "Richtig!";
+      } else {
+        feedbackEl.textContent = "Nicht ganz. Die richtige Antwort ist grün markiert.";
+      }
+
+      scoreEl.textContent = `Punkte: ${score}`;
+      nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentQuestion = 0;
+      score = 0;
+      result.style.display = "none";
+      restartBtn.style.display = "none";
+      quizArea.style.display = "block";
+      showQuestion();
+    });
+
+    function showResult() {
+      quizArea.style.display = "none";
+      result.style.display = "block";
+      restartBtn.style.display = "inline-block";
+      progressEl.textContent = "Quiz beendet";
+      scoreEl.textContent = `Punkte: ${score}`;
+      resultText.textContent = `Du hast ${score} von ${questions.length} Fragen richtig beantwortet.`;
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>
